@@ -37,7 +37,7 @@ import kotlinx.serialization.json.Json
  *
  * TODO(LEKCE 4): Po nasazení serveru na Render/Railway sem dej jeho https:// adresu.
  */
-const val BASE_URL = "http://10.0.2.2:8080"
+const val BASE_URL = "https://kotlin-meme-feed.onrender.com"
 
 /**
  * Veškerá komunikace se serverem. Ostatní části aplikace volají jen tyto metody
@@ -80,10 +80,6 @@ class ApiClient(
 
     /** Načte všechny příspěvky (`GET /posts`). */
     suspend fun getPosts(): List<PostDto> {
-        // TODO(LEKCE 2): Nahraď mock data skutečným voláním svého lokálního serveru z Lekce 1:
-        //   return httpClient.get("$baseUrl/posts").body()
-        //   (import io.ktor.client.request.get)
-        //return MockData.samplePosts
         return httpClient.get("$baseUrl/posts").body()
     }
 
@@ -99,7 +95,7 @@ class ApiClient(
     suspend fun likePost(postId: Int) {
         return httpClient.post("$baseUrl/posts/$postId/like") {
             contentType(ContentType.Application.Json)
-            setBody(postId)
+            setBody(postId + 1)
         }.body()
         // TODO(LEKCE 3): Zavolej httpClient.post("$baseUrl/posts/$postId/like").
         //   Server vrací aktualizovaný PostDto – pokud ho chceš použít, změň návratový typ.

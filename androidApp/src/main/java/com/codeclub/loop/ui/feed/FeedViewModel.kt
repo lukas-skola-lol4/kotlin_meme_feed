@@ -34,6 +34,7 @@ class FeedViewModel(
         loadPosts()
     }
 
+
     fun loadPosts() {
         viewModelScope.launch {
             _uiState.value = FeedUiState.Loading
