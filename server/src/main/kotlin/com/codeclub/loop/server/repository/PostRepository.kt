@@ -33,38 +33,45 @@ class InMemoryPostRepository : PostRepository {
 
     init {
         // TODO(LEKCE 1): Přidej 2–3 úvodní příspěvky, ať feed není prázdný, např.:
-        //   add(CreatePostRequest("pan_ucitel", "https://picsum.photos/seed/server-1/1080/1080", "Server žije! 🎉"))
+        add(CreatePostRequest("pan_ucitel", "https://picsum.photos/seed/server-1/1080/1080", "Server žije! 🎉"))
+        add(CreatePostRequest("Pepa", "image_cool.png", "Druhý post - wow"))
+        like(1)
+        like(1)
+        like(1)
+        like(2)
+        like(2)
+        add(CreatePostRequest("Alfred", "sad.jpg", "wow, nemám žadné liky :,("))
+
     }
 
     override fun getAll(): List<PostDto> {
         // TODO(LEKCE 1): Vrať kopii seznamu, nejnovější nahoře:
-        //   return posts.sortedByDescending { it.id }
-        TODO("LEKCE 1: doprogramuj getAll()")
+        return posts.sortedByDescending { it.id }
+        // TODO("LEKCE 1: doprogramuj getAll()")
     }
 
     override fun add(request: CreatePostRequest): PostDto {
         // TODO(LEKCE 1): Vytvoř PostDto:
-        //   val post = PostDto(
-        //       id = nextId.getAndIncrement(),
-        //       author = request.author,
-        //       avatarUrl = "https://picsum.photos/seed/${request.author}/200",
-        //       imageUrl = request.imageUrl,
-        //       caption = request.caption,
-        //       likes = 0,
-        //   )
-        //   posts.add(post)
-        //   return post
-        TODO("LEKCE 1: doprogramuj add()")
+        val post = PostDto(
+            id = nextId.getAndIncrement(),
+            author = request.author,
+            avatarUrl = "https://picsum.photos/seed/${request.author}/200",
+            imageUrl = request.imageUrl,
+            caption = request.caption,
+            likes = 0,)
+        posts.add(post)
+        return post
+        // TODO("LEKCE 1: doprogramuj add()")
     }
 
     override fun like(id: Int): PostDto? {
         // TODO(LEKCE 1): Najdi index příspěvku, zvyš likes a nahraď ho:
-        //   val index = posts.indexOfFirst { it.id == id }
-        //   if (index == -1) return null
-        //   val updated = posts[index].copy(likes = posts[index].likes + 1)
-        //   posts[index] = updated
-        //   return updated
-        //   (Bonusová otázka: co když dva lidé lajknou ve stejnou milisekundu? Pomůže @Synchronized.)
-        TODO("LEKCE 1: doprogramuj like()")
+        val index = posts.indexOfFirst { it.id == id }
+        if (index == -1) return null
+        val updated = posts[index].copy(likes = posts[index].likes + 1)
+        posts[index] = updated
+        return updated
+        // (Bonusová otázka: co když dva lidé lajknou ve stejnou milisekundu? Pomůže @Synchronized.)
+        // TODO("LEKCE 1: doprogramuj like()")
     }
 }

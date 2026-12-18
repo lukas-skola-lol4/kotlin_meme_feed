@@ -8,6 +8,7 @@
 GET {{host}}/health
 
 ### 2) Všechny příspěvky
+
 GET {{host}}/posts
 
 ### 2b) BONUS: hledání a řazení

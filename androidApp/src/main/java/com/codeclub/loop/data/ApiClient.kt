@@ -14,8 +14,14 @@ import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.utils.EmptyContent.contentType
+import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -77,30 +83,24 @@ class ApiClient(
         // TODO(LEKCE 2): Nahraď mock data skutečným voláním svého lokálního serveru z Lekce 1:
         //   return httpClient.get("$baseUrl/posts").body()
         //   (import io.ktor.client.request.get)
-        return MockData.samplePosts
+        //return MockData.samplePosts
+        return httpClient.get("$baseUrl/posts").body()
     }
 
     /** Vytvoří nový příspěvek (`POST /posts`) a vrátí ho i s ID od serveru. */
     suspend fun createPost(request: CreatePostRequest): PostDto {
-        // TODO(LEKCE 3): Pošli request na server:
-        //   return httpClient.post("$baseUrl/posts") {
-        //       contentType(ContentType.Application.Json)
-        //       setBody(request)
-        //   }.body()
-        //   (importy: io.ktor.client.request.post, io.ktor.client.request.setBody,
-        //    io.ktor.http.ContentType, io.ktor.http.contentType)
-        return PostDto(
-            id = -1,
-            author = request.author,
-            avatarUrl = "https://picsum.photos/seed/${request.author}/200",
-            imageUrl = request.imageUrl,
-            caption = request.caption,
-            likes = 0,
-        )
+        return httpClient.post("$baseUrl/posts") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
     }
 
     /** Přidá lajk příspěvku (`POST /posts/{id}/like`). */
     suspend fun likePost(postId: Int) {
+        return httpClient.post("$baseUrl/posts/$postId/like") {
+            contentType(ContentType.Application.Json)
+            setBody(postId)
+        }.body()
         // TODO(LEKCE 3): Zavolej httpClient.post("$baseUrl/posts/$postId/like").
         //   Server vrací aktualizovaný PostDto – pokud ho chceš použít, změň návratový typ.
     }

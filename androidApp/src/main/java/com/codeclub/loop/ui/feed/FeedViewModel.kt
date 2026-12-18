@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Všechny stavy, ve kterých může být obrazovka feedu. */
 sealed interface FeedUiState {
@@ -35,23 +36,30 @@ class FeedViewModel(
 
     fun loadPosts() {
         viewModelScope.launch {
-            // TODO(LEKCE 2): Udělej načítání odolné proti chybám sítě:
-            //   1. Na začátku nastav _uiState.value = FeedUiState.Loading
-            //   2. Volání apiClient.getPosts() obal do try { … } catch (e: Exception) { … }
-            //   3. V catch nastav FeedUiState.Error("Nepodařilo se načíst memy: ${e.message}")
-            //   Pozor: CancellationException v catch znovu vyhoď (throw e), jinak rozbiješ korutiny.
-            val posts = apiClient.getPosts()
-            _uiState.value = FeedUiState.Success(posts)
+            _uiState.value = FeedUiState.Loading
+            try {
+                val posts = apiClient.getPosts()
+                _uiState.value = FeedUiState.Success(posts)
+            }
+            catch(e: CancellationException){
+                throw e
+            }
+            catch(e: Exception){
+                _uiState.value = FeedUiState.Error("Nepodařilo se načíst memy: ${e.message}")
+            }
+
         }
     }
 
     fun onLikeClick(postId: Int) {
         // TODO(LEKCE 3): Lajkování („optimistic update“):
         //   1. Okamžitě zvyš likes u příspěvku v aktuálním stavu, aby UI reagovalo hned:
-        //        val current = _uiState.value as? FeedUiState.Success ?: return
-        //        _uiState.value = current.copy(
-        //            posts = current.posts.map { if (it.id == postId) it.copy(likes = it.likes + 1) else it }
-        //        )
+        val current = _uiState.value as? FeedUiState.Success ?: return
+        _uiState.value = current.copy(
+            posts = current.posts.map { if (it.id == postId) it.copy(likes = it.likes + 1) else it }
+        )
+        viewModelScope.launch { apiClient.likePost(postId) }
+
         //   2. V viewModelScope.launch { … } zavolej apiClient.likePost(postId).
         //   3. (Volitelně) Když server selže, vrať počet lajků zpět.
     }

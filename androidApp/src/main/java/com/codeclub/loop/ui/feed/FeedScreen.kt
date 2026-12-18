@@ -3,8 +3,11 @@ package com.codeclub.loop.ui.feed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -46,27 +49,13 @@ fun FeedScreen(
         }
 
         is FeedUiState.Success -> {
-            // TODO(LEKCE 2): Nahraď tento dočasný Column za LazyColumn:
-            //   LazyColumn(
-            //       modifier = Modifier.fillMaxSize(),
-            //       contentPadding = PaddingValues(vertical = 8.dp),
-            //       verticalArrangement = Arrangement.spacedBy(8.dp),
-            //   ) {
-            //       items(items = state.posts, key = { it.id }) { post ->
-            //           PostCard(post = post, onLikeClick = { viewModel.onLikeClick(post.id) })
-            //       }
-            //   }
-            //   Proč? LazyColumn vykresluje jen to, co je vidět na displeji → zvládne i 10 000 memů.
-            //   Column s verticalScroll vykreslí VŠECHNO najednou.
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                state.posts.forEach { post ->
-                    PostCard(post = post, onLikeClick = { viewModel.onLikeClick(post.id) })
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ){
+                items(items = state.posts, key = { it.id }) {
+                    post -> PostCard(post = post, onLikeClick = { viewModel.onLikeClick(post.id) })
                 }
             }
         }
